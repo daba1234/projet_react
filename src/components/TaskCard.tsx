@@ -1,30 +1,61 @@
 
-import type { Task } from '../api/types';
+import type { Task, TaskStatus } from '../api/types';
 import { isOverdue } from '../utils/isOverdue';
 import { PriorityBadge } from './PriorityBadge';
+import { isTaskStatus, STATUSES, STATUS_LABELS } from '../lib/tasks';
 
 interface TaskCardProps {
   task: Task;
+  onChangeStatus: (id: number, status: TaskStatus) => void;
+  onDeleteTask: (id: number) => void;
 }
 
-export function TaskCard({ task }: TaskCardProps) {
+export function TaskCard({ task, onChangeStatus, onDeleteTask }: TaskCardProps) {
   const overdue = isOverdue(task);
 
+  function handleDelete() {
+    if (window.confirm(`Supprimer la tâche « ${task.title} » ?`)) {
+      onDeleteTask(task.id);
+    }
+  }
+
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+    <article className="task-card">
       <div className="flex items-start justify-between gap-2">
-        <h3 className="font-medium text-slate-900">{task.title}</h3>
+        <h3>{task.title}</h3>
         <PriorityBadge priority={task.priority} />
       </div>
-      <p className="mt-1 text-sm text-slate-600">{task.description}</p>
+      {task.description && <p className="task-description">{task.description}</p>}
       {task.dueDate !== null && (
-        <p className="mt-2 text-xs text-slate-500">Échéance : {task.dueDate}</p>
+        <p className="task-due-date"><span aria-hidden="true">◷</span> {new Date(`${task.dueDate}T00:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</p>
       )}
       {overdue && (
-        <span className="mt-2 inline-block rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
+        <span className="overdue-badge">
           En retard
         </span>
       )}
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <select
+          className="status-select"
+          value={task.status}
+          aria-label={`Statut de ${task.title}`}
+          onChange={(e) => {
+            const value = e.target.value;
+            if (isTaskStatus(value)) onChangeStatus(task.id, value);
+          }}
+        >
+          {STATUSES.map((status) => (
+            <option key={status} value={status}>{STATUS_LABELS[status]}</option>
+          ))}
+        </select>
+        <button
+          className="delete-button"
+          type="button"
+          onClick={handleDelete}
+        >
+          Supprimer
+        </button>
+      </div>
     </article>
   );
 }

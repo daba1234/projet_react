@@ -1,23 +1,35 @@
-
-import type { ReactNode } from 'react';
+import type { Task, TaskStatus } from '../api/types';
+import { STATUS_LABELS } from '../lib/tasks';
+import { TaskCard } from './TaskCard';
 
 interface ColumnProps {
-  title: string;
-  count: number;
-  children: ReactNode;
+  status: TaskStatus;
+  tasks: Task[]; // toutes les tâches visibles, la colonne filtre
+  onChangeStatus: (id: number, status: TaskStatus) => void;
+  onDeleteTask: (id: number) => void;
 }
 
-export function Column({ title, count, children }: ColumnProps) {
+export function Column({ status, tasks, onChangeStatus, onDeleteTask }: ColumnProps) {
+  const columnTasks = tasks.filter((t) => t.status === status);
   return (
-    <section className="flex flex-col gap-3 rounded-xl bg-slate-100 p-3">
-      <h2 className="flex items-center justify-between font-semibold text-slate-800">
-        {title}
-        <span className="rounded-full bg-slate-300 px-2 text-sm">{count}</span>
-      </h2>
-      {count === 0 ? (
-        <p className="text-sm italic text-slate-500">Aucune tâche</p>
+    <section className={`board-column column-${status.toLowerCase()}`}>
+      <header className="column-heading">
+        <div className="column-title"><span className="column-dot" />{STATUS_LABELS[status]}</div>
+        <span className="column-count">{columnTasks.length}</span>
+      </header>
+      {columnTasks.length === 0 ? (
+        <p className="empty-column">Aucune tâche pour le moment</p>
       ) : (
-        children
+        <div className="column-tasks">
+          {columnTasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              onChangeStatus={onChangeStatus}
+              onDeleteTask={onDeleteTask}
+            />
+          ))}
+        </div>
       )}
     </section>
   );
