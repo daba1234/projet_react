@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef,useEffect,useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Priority } from '../api/types';
 import { validateTaskForm } from '../lib/tasks';
@@ -16,6 +16,8 @@ interface TaskFormProps {
 }
 
 export function TaskForm({ onAddTask }: TaskFormProps) {
+  const titleRef = useRef<HTMLInputElement>(null);
+useEffect(() => { titleRef.current?.focus(); }, []);
   const [values, setValues] = useState<TaskFormValues>(EMPTY_FORM);
   const [submitted, setSubmitted] = useState(false);
 

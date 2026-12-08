@@ -1,41 +1,100 @@
 import { useState } from 'react';
-import { mockTasks } from '../data/mockTasks';
-import type { Task, TaskStatus } from '../api/types';
-import { STATUSES, computeStats, filterByTitle } from '../lib/tasks';
+import { createTask, deleteTask, updateTaskStatus } from '../api/taskApi';
+import type { TaskStatus } from '../api/types';
+import { useDebounce } from '../hooks/useDebounce';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useTasks } from '../hooks/useTasks';
+import { STATUSES, computeStats } from '../lib/tasks';
 import type { TaskFormValues } from '../lib/tasks';
 import { Column } from './Column';
 import { TaskForm } from './TaskForm.tsx';
 import { TaskStats } from './TaskStats';
 
-export function Board() {
-  const [tasks, setTasks] = useState<Task[]>(mockTasks);
-  const [query, setQuery] = useState('');
+// En J4, cet identifiant viendra de l'URL (useParams)
+const PROJECT_ID = 1;
 
-  // Valeurs DÉRIVÉES : calculées à chaque rendu, jamais stockées
-  const visibleTasks = filterByTitle(tasks, query);
-  const stats = computeStats(tasks);
+export function Board() {
+  // 1. État local : seulement ce que l'utilisateur tape
+  const [query, setQuery] = useState('');
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  // 2. La requête ne part que 300 ms après la dernière frappe
+  const debouncedQuery = useDebounce(query, 300);
+
+  // 3. État serveur : chargement, erreur ou succès
+  const { state, reload } = useTasks(PROJECT_ID, debouncedQuery);
+
+  // 4. Titre de l'onglet du navigateur
+  useDocumentTitle(
+    state.status === 'success' ? `TaskFlow · ${state.tasks.length} tâches` : 'TaskFlow',
+  );
+
+  // 5. Valeur DÉRIVÉE : calculée à chaque rendu, jamais stockée
+  const stats = state.status === 'success' ? computeStats(state.tasks) : null;
+
+  // Exécute une action sur l'API, puis recharge la liste.
+  // Si l'API échoue, on affiche un message au lieu de planter.
+  async function runAction(action: () => Promise<unknown>) {
+    setActionError(null);
+    try {
+      await action();
+      reload();
+    } catch (error: unknown) {
+      setActionError(error instanceof Error ? error.message : 'Action impossible');
+    }
+  }
 
   function handleAddTask(values: TaskFormValues) {
-    const newTask: Task = {
-      id: Math.max(0, ...tasks.map((t) => t.id)) + 1,
-      projectId: 1,
-      title: values.title.trim(),
-      description: values.description.trim(),
-      status: 'TODO',
-      priority: values.priority,
-      assigneeId: null,
-      dueDate: values.dueDate === '' ? null : values.dueDate,
-      createdAt: new Date().toISOString(),
-    };
-    setTasks((prev) => [...prev, newTask]);
+    void runAction(() =>
+      createTask({
+        projectId: PROJECT_ID,
+        title: values.title.trim(),
+        description: values.description.trim(),
+        status: 'TODO',
+        priority: values.priority,
+        assigneeId: null,
+        dueDate: values.dueDate === '' ? null : values.dueDate,
+        createdAt: new Date().toISOString(),
+      }),
+    );
   }
 
   function handleChangeStatus(id: number, status: TaskStatus) {
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
+    void runAction(() => updateTaskStatus(id, status));
   }
 
   function handleDeleteTask(id: number) {
-    setTasks((prev) => prev.filter((t) => t.id !== id));
+    void runAction(() => deleteTask(id));
+  }
+
+  // Zone des colonnes : dépend de l'état de la requête
+  function renderColumns() {
+    if (state.status === 'loading') {
+      return <p role="status">Chargement des tâches…</p>;
+    }
+    if (state.status === 'error') {
+      return (
+        <div role="alert">
+          <p>{state.message}</p>
+          <button type="button" onClick={reload}>
+            Réessayer
+          </button>
+        </div>
+      );
+    }
+    return (
+      <div className="task-board">
+        {STATUSES.map((status) => (
+          <Column
+            key={status}
+            status={status}
+            tasks={state.tasks}
+            onChangeStatus={handleChangeStatus}
+            onDeleteTask={handleDeleteTask}
+          />
+        ))}
+      </div>
+    );
   }
 
   return (
@@ -50,8 +109,17 @@ export function Board() {
           <span className="today-indicator" /> Tableau de bord
         </div>
       </section>
-      <TaskStats stats={stats} />
+
+      {stats && <TaskStats stats={stats} />}
+
       <TaskForm onAddTask={handleAddTask} />
+
+      {actionError && (
+        <p className="form-error" role="alert">
+          {actionError}
+        </p>
+      )}
+
       <div className="board-toolbar">
         <div>
           <h2>Tableau des tâches</h2>
@@ -69,17 +137,8 @@ export function Board() {
           <kbd>⌘ K</kbd>
         </label>
       </div>
-      <div className="task-board">
-        {STATUSES.map((status) => (
-          <Column
-            key={status}
-            status={status}
-            tasks={visibleTasks}
-            onChangeStatus={handleChangeStatus}
-            onDeleteTask={handleDeleteTask}
-          />
-        ))}
-      </div>
+
+      {renderColumns()}
     </main>
   );
 }

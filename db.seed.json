@@ -1,0 +1,32 @@
+{
+  "users": [
+    { "id": 1, "name": "Awa Ndiaye", "email": "awa@taskflow.test", "password": "Passer123!" },
+    { "id": 2, "name": "Moussa Diop", "email": "moussa@taskflow.test", "password": "Passer123!" },
+    { "id": 3, "name": "Fatou Sall", "email": "fatou@taskflow.test", "password": "Passer123!" }
+  ],
+  "projects": [
+    { "id": 1, "name": "TaskFlow Teams", "description": "Application kanban collaborative", "ownerId": 1 },
+    { "id": 2, "name": "Projet mobile", "description": "Application mobile de suivi", "ownerId": 2 }
+  ],
+  "memberships": [
+    { "id": 1, "projectId": 1, "userId": 1, "role": "OWNER" },
+    { "id": 2, "projectId": 1, "userId": 2, "role": "MEMBER" },
+    { "id": 3, "projectId": 1, "userId": 3, "role": "MEMBER" },
+    { "id": 4, "projectId": 2, "userId": 1, "role": "MEMBER" },
+    { "id": 5, "projectId": 2, "userId": 2, "role": "OWNER" }
+  ],
+  "tasks": [
+    { "id": 1, "projectId": 1, "title": "Créer la page de connexion", "description": "Formulaire email et mot de passe.", "status": "TODO", "priority": "HIGH", "assigneeId": 1, "dueDate": "2026-12-15", "createdAt": "2026-12-01T09:00:00Z" },
+    { "id": 2, "projectId": 1, "title": "Rédiger le README", "description": "Installation et captures.", "status": "TODO", "priority": "LOW", "assigneeId": null, "dueDate": null, "createdAt": "2026-12-02T09:00:00Z" },
+    { "id": 3, "projectId": 1, "title": "Prévoir les filtres", "description": "Statut et recherche par titre.", "status": "TODO", "priority": "MEDIUM", "assigneeId": 2, "dueDate": "2026-12-15", "createdAt": "2026-12-03T09:00:00Z" },
+    { "id": 4, "projectId": 1, "title": "Composant Column", "description": "Avec compteur et état vide.", "status": "DOING", "priority": "HIGH", "assigneeId": 1, "dueDate": "2026-12-05", "createdAt": "2026-12-04T09:00:00Z" },
+    { "id": 5, "projectId": 1, "title": "Badge de priorité", "description": "Trois couleurs selon la priorité.", "status": "DOING", "priority": "MEDIUM", "assigneeId": 3, "dueDate": "2026-12-20", "createdAt": "2026-12-05T09:00:00Z" },
+    { "id": 6, "projectId": 1, "title": "Style Tailwind du header", "description": "Titre et logo.", "status": "DOING", "priority": "LOW", "assigneeId": null, "dueDate": null, "createdAt": "2026-12-06T09:00:00Z" },
+    { "id": 7, "projectId": 1, "title": "Initialiser le projet", "description": "Vite, React, TypeScript.", "status": "DONE", "priority": "HIGH", "assigneeId": 1, "dueDate": null, "createdAt": "2026-11-10T09:00:00Z" },
+    { "id": 8, "projectId": 1, "title": "Installer Tailwind v4", "description": "Plugin Vite.", "status": "DONE", "priority": "MEDIUM", "assigneeId": 2, "dueDate": null, "createdAt": "2026-11-11T09:00:00Z" }
+  ],
+  "comments": [
+    { "id": 1, "taskId": 1, "userId": 1, "body": "Commencer par valider les champs.", "createdAt": "2026-12-01T10:00:00Z" },
+    { "id": 2, "taskId": 1, "userId": 2, "body": "Prévoir les états de chargement.", "createdAt": "2026-12-02T10:00:00Z" }
+  ]
+}
