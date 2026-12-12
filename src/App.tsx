@@ -116,7 +116,7 @@
 
 //export default App
 // src/App.tsx
-import { Board } from './components/Board';
+/*import { Board } from './components/Board';
 import { Header } from './components/Header';
 
 
@@ -129,4 +129,4 @@ function App() {
   );
 }
 
-export default App;
+export default App;*/

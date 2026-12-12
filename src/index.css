@@ -421,3 +421,51 @@ textarea.form-control { min-height: 40px; resize: vertical; }
   .search-box { width: 100%; }
 }
 
+
+/* ===== J4 : navigation, pages, détail de tâche ===== */
+.main-nav { display: flex; align-items: center; gap: 6px; margin-right: auto; margin-left: 28px; }
+.nav-link { padding: 8px 13px; border-radius: 9px; color: #666b80; font-size: 13px; font-weight: 600; text-decoration: none; transition: background .18s, color .18s; }
+.nav-link:hover { background: #f3f2fd; color: var(--ink); }
+.nav-link-active { background: #eeeaff; color: #5b49d6; }
+
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin: 0; padding: 0; list-style: none; }
+.project-card { display: block; height: 100%; padding: 20px; border: 1px solid #eef0f6; border-radius: 15px; background: #fff; box-shadow: var(--shadow); color: inherit; text-decoration: none; transition: transform .18s, box-shadow .18s, border-color .18s; }
+.project-card:hover { transform: translateY(-2px); border-color: #e0ddf8; box-shadow: 0 8px 18px rgba(34, 39, 73, .08); }
+.project-card h2 { margin: 12px 0 6px; color: var(--ink); font-family: Manrope, sans-serif; font-size: 17px; font-weight: 800; letter-spacing: -.4px; }
+.project-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.role-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+.role-owner { background: #f0edff; color: #6554d8; }
+.role-member { background: #eaf3ff; color: #3f7fd0; }
+
+.state-text { margin: 18px 0; color: var(--muted); font-size: 13px; }
+.state-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 26px; border: 1px solid #eef0f6; border-radius: 15px; background: #fff; box-shadow: var(--shadow); }
+.state-card h1 { margin: 0; color: var(--ink); font-family: Manrope, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -1px; }
+.state-action { margin-top: 14px; padding: 0 18px; text-decoration: none; }
+
+.toolbar-filters { display: flex; align-items: center; gap: 10px; }
+.toolbar-filters .search-box { width: 240px; }
+.filter-select { min-height: 39px; }
+.task-title-link { color: inherit; text-decoration: none; }
+.task-title-link:hover { color: var(--purple); text-decoration: underline; }
+
+.panel-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(32, 35, 58, .28); }
+.detail-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; width: min(440px, 100%); overflow-y: auto; padding: 26px 26px 40px; border-left: 1px solid #eceef5; background: #fff; box-shadow: -12px 0 32px rgba(34, 39, 73, .1); }
+.panel-close { display: inline-block; margin-bottom: 18px; color: var(--purple); font-size: 12px; font-weight: 700; text-decoration: none; }
+.panel-close:hover { text-decoration: underline; }
+.detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.detail-head h2 { margin: 0; color: var(--ink); font-family: Manrope, sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -.5px; line-height: 1.3; }
+.detail-meta { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.detail-description { margin: 16px 0 0; color: #4a4e66; font-size: 13px; line-height: 1.6; }
+.detail-subtitle { margin: 28px 0 12px; color: var(--ink); font-size: 14px; font-weight: 700; }
+.comment-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.comment { padding: 12px 14px; border: 1px solid #eceef4; border-radius: 11px; background: #fbfcfe; }
+.comment p { margin: 0; color: #4a4e66; font-size: 12px; line-height: 1.5; }
+.comment .comment-author { margin-bottom: 3px; color: var(--ink); font-weight: 700; }
+.comment time { display: block; margin-top: 6px; color: #a0a4b4; font-size: 10px; }
+
+@media (max-width: 760px) {
+  .main-nav { margin-left: 12px; }
+  .board-toolbar { flex-direction: column; align-items: stretch; }
+  .toolbar-filters { flex-wrap: wrap; }
+  .toolbar-filters .search-box { width: 100%; flex: 1 1 100%; }
+}
